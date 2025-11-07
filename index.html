@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Shark Encyclopedia</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #e0f7fa;
+      margin: 0;
+      padding: 20px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #00796b;
+      color: white;
+      padding: 10px 20px;
+    }
+    #searchBar {
+      padding: 8px;
+      font-size: 16px;
+      border-radius: 5px;
+      border: none;
+    }
+    .shark-list {
+      margin-top: 20px;
+    }
+    .shark-name {
+      cursor: pointer;
+      padding: 10px;
+      background: white;
+      margin-bottom: 5px;
+      border-radius: 5px;
+      transition: background 0.3s;
+    }
+    .shark-name:hover {
+      background: #b2dfdb;
+    }
+    .profile {
+      display: none;
+      background: white;
+      padding: 20px;
+      margin-top: 20px;
+      border-radius: 5px;
+    }
+    .profile h2 {
+      margin-top: 0;
+    }
+    .profile label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    .profile input {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    .profile img {
+      max-width: 100%;
+      margin-top: 10px;
+      border-radius: 10px;
+    }
+    .add-form {
+      margin-top: 40px;
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 5px;
+    }
+    .add-form input {
+      display: block;
+      width: 100%;
+      margin-bottom: 10px;
+      padding: 8px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    .add-form button {
+      background: #00796b;
+      color: white;
+      border: none;
+      padding: 10px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .delete-button {
+      background: #c62828;
+      color: white;
+      border: none;
+      padding: 8px;
+      border-radius: 5px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🦈 Shark Encyclopedia</h1>
+    <input type="text" id="searchBar" placeholder="Search shark name...">
+  </header>
+
+  <div class="shark-list" id="sharkList"></div>
+
+  <div class="profile" id="sharkProfile"></div>
+
+  <div class="add-form">
+    <h2>Add a New Shark</h2>
+    <input type="text" id="newName" placeholder="Shark Name">
+    <button onclick="addShark()">Add Shark</button>
+  </div>
+
+  <script>
+    const fields = [
+      "Scientific name", "Any other names", "Where they live", "Habitat", "Size", "Weight",
+      "Lifespan", "Appearance", "How many gills", "Diet", "Food group", "Are they social",
+      "Predators", "Top speed", "Age of maturity F", "Age of maturity M", "Age of maturity N",
+      "Family of sharks", "How to tell male/female", "Gestation Period", "No of young at birth",
+      "Reproductive habits", "Reproductive mode", "Danger to Humans", "What animal group",
+      "Conservation status", "Fact 1#", "Fact 2#", "Fact 3#", "Unprovoked attacks",
+      "Unprovoked attacks Fatal", "Picture URL"
+    ];
+
+    let sharks = [
+      { name: "Great White", data: {} },
+      { name: "Hammerhead", data: {} },
+      { name: "Whale Shark", data: {} }
+    ];
+
+    const sharkList = document.getElementById('sharkList');
+    const sharkProfile = document.getElementById('sharkProfile');
+    const searchBar = document.getElementById('searchBar');
+
+    function displaySharks(filter = "") {
+      sharkList.innerHTML = "";
+      sharks
+        .filter(shark => shark.name.toLowerCase().includes(filter.toLowerCase()))
+        .forEach(shark => {
+          const div = document.createElement('div');
+          div.className = 'shark-name';
+          div.textContent = shark.name;
+          div.onclick = () => showProfile(shark);
+          sharkList.appendChild(div);
+        });
+    }
+
+    function showProfile(shark) {
+      sharkProfile.style.display = 'block';
+      sharkProfile.innerHTML = `
+        <h2>${shark.name}</h2>
+        <button class="delete-button" onclick="deleteShark('${shark.name}')">Delete Shark</button>
+      ` + fields.map(field => {
+        const value = shark.data[field] || '';
+        const input = `<input type="text" value="${value}" onchange="updateField('${shark.name}', '${field}', this.value)">`;
+        const image = (field === "Picture URL" && value) ? `<img src="${value}" alt="Shark Image">` : '';
+        return `<label>${field}</label>${input}${image}`;
+      }).join('');
+    }
+
+    function updateField(name, field, value) {
+      const shark = sharks.find(s => s.name === name);
+      if (shark) {
+        shark.data[field] = value;
+        if (field === "Picture URL") showProfile(shark);
+      }
+    }
+
+    function addShark() {
+      const name = document.getElementById('newName').value.trim();
+      if (name && !sharks.some(s => s.name === name)) {
+        sharks.push({ name, data: {} });
+        document.getElementById('newName').value = "";
+        displaySharks(searchBar.value);
+      }
+    }
+
+    function deleteShark(name) {
+      sharks = sharks.filter(s => s.name !== name);
+      sharkProfile.style.display = 'none';
+      displaySharks(searchBar.value);
+    }
+
+    searchBar.addEventListener('input', () => displaySharks(searchBar.value));
+
+    displaySharks();
+  </script>
+
+</body>
+</html>
